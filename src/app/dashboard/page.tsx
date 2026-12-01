@@ -48,6 +48,10 @@ export default async function DashboardPage(props: PageProps<"/dashboard">) {
         Конструктор структурированных тренировок
       </Button>
 
+      <Button variant="outline" nativeButton={false} render={<Link href="/running-stats" />}>
+        Беговые итоги
+      </Button>
+
       <Button variant="outline" nativeButton={false} render={<Link href="/settings" />}>
         Настройки
       </Button>

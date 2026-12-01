@@ -17,6 +17,7 @@ model User {
   sessions  Session[]
   fitFiles  FitFile[]
   workouts  Workout[]
+  runningPeriodSummaries RunningPeriodSummary[]
 
   @@map("users")
 }
@@ -73,6 +74,25 @@ model Workout {
   @@index([userId, workoutTag])
   @@index([userId, distanceM])
   @@map("workouts")
+}
+
+/// Итоги бега по периодам — для страницы /running-stats. Пересчитывается
+/// SQL-триггером на workouts (см. миграцию), не кодом приложения — верно
+/// при любом способе записи/удаления Workout, включая будущие (каскадное
+/// удаление, ручные правки). Новая метрика на период = новая колонка +
+/// миграция, расширяющая триггер — тот же принцип, что у Workout.
+model RunningPeriodSummary {
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  periodType   String // "year" | "month" | "week"
+  periodStart  DateTime @db.Date // пн недели / 1-е число месяца / 1 января — по Europe/Moscow
+  distanceM    Float    @default(0)
+  workoutCount Int      @default(0)
+  updatedAt    DateTime @default(now())
+
+  @@id([userId, periodType, periodStart])
+  @@map("running_period_summaries")
 }
 
 /// Одноразовые коды входа. Хранится только хеш кода, не сам код.

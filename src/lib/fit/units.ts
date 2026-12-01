@@ -22,6 +22,11 @@ export function formatPace(secPerKm: number | null): string | null {
   return `${Math.floor(total / 60)}:${pad(total % 60)}`;
 }
 
+/** 5234 → "5.23 км" */
+export function formatDistance(meters: number | null): string {
+  return meters === null ? "—" : `${(meters / 1000).toFixed(2)} км`;
+}
+
 /** 3054.5 → "50:55", 4000 → "1:06:40" */
 export function formatDuration(sec: number | null): string | null {
   if (sec === null) return null;

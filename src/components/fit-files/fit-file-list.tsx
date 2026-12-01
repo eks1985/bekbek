@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, CirclePlay } from "lucide-react";
 import { listFitFiles, type FitFileListItem } from "@/lib/fit-files/queries";
+import { formatDistance } from "@/lib/fit/units";
 import { Button } from "@/components/ui/button";
 import { GarminHistoryButton } from "@/components/garmin/garmin-history-button";
 import {
@@ -22,10 +23,6 @@ function formatSize(bytes: number): string {
   return bytes < 1024 * 1024
     ? `${Math.max(1, Math.round(bytes / 1024))} КБ`
     : `${(bytes / 1024 / 1024).toFixed(1)} МБ`;
-}
-
-function formatDistance(meters: number | null): string {
-  return meters === null ? "—" : `${(meters / 1000).toFixed(2)} км`;
 }
 
 /** Серверный компонент: список FIT-файлов пользователя из БД, по страницам. */

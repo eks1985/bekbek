@@ -1,0 +1,36 @@
+import "server-only";
+import { db } from "@/lib/db";
+
+export const RUNNING_MONTHS_DEFAULT = 12;
+export const RUNNING_WEEKS_DEFAULT = 10;
+export const RUNNING_PERIODS_STEP = 12;
+
+/**
+ * Итоги по годам — без лимита, лет у одного человека немного. Строки для
+ * периода создаёт/удаляет SQL-триггер на workouts (см. миграцию
+ * running_period_summaries) — здесь просто читаем готовое.
+ */
+export function listRunningYears(userId: string) {
+  return db.runningPeriodSummary.findMany({
+    where: { userId, periodType: "year" },
+    orderBy: { periodStart: "desc" },
+  });
+}
+
+export function listRunningMonths(userId: string, limit = RUNNING_MONTHS_DEFAULT) {
+  return db.runningPeriodSummary.findMany({
+    where: { userId, periodType: "month" },
+    orderBy: { periodStart: "desc" },
+    take: limit,
+  });
+}
+
+export function listRunningWeeks(userId: string, limit = RUNNING_WEEKS_DEFAULT) {
+  return db.runningPeriodSummary.findMany({
+    where: { userId, periodType: "week" },
+    orderBy: { periodStart: "desc" },
+    take: limit,
+  });
+}
+
+export type RunningPeriodRow = Awaited<ReturnType<typeof listRunningYears>>[number];
