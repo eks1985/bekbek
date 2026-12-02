@@ -23,7 +23,7 @@ function capitalize(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-function periodLabel(view: RunningView, periodStart: Date): string {
+export function periodLabel(view: RunningView, periodStart: Date): string {
   if (view === "year") return String(periodStart.getUTCFullYear());
   if (view === "month") return capitalize(monthFormat.format(periodStart));
 

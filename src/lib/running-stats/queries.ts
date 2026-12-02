@@ -33,4 +33,27 @@ export function listRunningWeeks(userId: string, limit = RUNNING_WEEKS_DEFAULT) 
   });
 }
 
+/** Все месяцы (без лимита) — сырьё для таблицы «месяц × год». */
+export function listRunningMonthMatrix(userId: string) {
+  return db.runningPeriodSummary.findMany({
+    where: { userId, periodType: "month" },
+    orderBy: { periodStart: "asc" },
+  });
+}
+
+/**
+ * Недели конкретного месяца — по понедельнику недели, попадающему в этот
+ * месяц. Пограничная неделя, начавшаяся в предыдущем месяце, в список не
+ * попадает — это сознательное упрощение (неделя привязана к месяцу своего
+ * начала), а не баг.
+ */
+export function listRunningWeeksForMonth(userId: string, year: number, month: number) {
+  const start = new Date(Date.UTC(year, month - 1, 1));
+  const end = new Date(Date.UTC(year, month, 0));
+  return db.runningPeriodSummary.findMany({
+    where: { userId, periodType: "week", periodStart: { gte: start, lte: end } },
+    orderBy: { periodStart: "asc" },
+  });
+}
+
 export type RunningPeriodRow = Awaited<ReturnType<typeof listRunningYears>>[number];

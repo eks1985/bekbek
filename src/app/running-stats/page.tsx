@@ -9,6 +9,7 @@ import {
   RUNNING_WEEKS_DEFAULT,
 } from "@/lib/running-stats/queries";
 import { PeriodList, type RunningView } from "@/components/running-stats/period-list";
+import { MonthYearTable } from "@/components/running-stats/month-year-table";
 import { Button } from "@/components/ui/button";
 
 export const runtime = "nodejs";
@@ -21,7 +22,7 @@ const VIEWS: { value: RunningView; label: string }[] = [
 
 export default async function RunningStatsPage(props: PageProps<"/running-stats">) {
   const user = await requireUser();
-  const { view: rawView, limit: rawLimit } = await props.searchParams;
+  const { view: rawView, limit: rawLimit, month: rawMonth } = await props.searchParams;
   const view: RunningView = rawView === "month" || rawView === "week" ? rawView : "year";
   const limit = Number(rawLimit) || undefined;
 
@@ -63,6 +64,8 @@ export default async function RunningStatsPage(props: PageProps<"/running-stats"
       </div>
 
       <PeriodList view={view} rows={rows} limit={currentLimit} hasMore={hasMore} />
+
+      <MonthYearTable userId={user.id} selectedMonth={typeof rawMonth === "string" ? rawMonth : null} />
     </main>
   );
 }
